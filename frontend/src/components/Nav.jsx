@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaLocationDot } from "react-icons/fa6";
 import { IoIosSearch } from "react-icons/io";
 import { FaCartShopping } from "react-icons/fa6";
@@ -6,7 +6,7 @@ import { IoCartOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { RxCross1 } from "react-icons/rx";
 import { serverUrl } from "../App";
-import { setUserData } from "../redux/userSlice";
+import { setSearchItems, setUserData } from "../redux/userSlice";
 import axios from "axios";
 import { FaPlus } from "react-icons/fa6";
 import { LuReceipt } from "react-icons/lu";
@@ -19,6 +19,7 @@ function Nav() {
   const dispatch=useDispatch();
   const {myShopData}=useSelector(state=>state.user);
   const navigate=useNavigate()
+  const [query,setQuery] = useState("")
   const handleLogOut= async ()=>{
     try{
         const result=await axios.get(`${serverUrl}/api/auth/signout`,{withCredentials:true});
@@ -28,6 +29,27 @@ function Nav() {
         console.log(err);
     }
   }
+
+  
+  const handleSearchItems = async (query)=>{
+    try {
+      const result = await axios.get(`${serverUrl}/api/item/search-items?query=${query}&city=${currentCity}`,{withCredentials:true})
+      // console.log(result.data)
+      dispatch(setSearchItems(result.data))
+      
+    } catch (error) {
+     console.log(error) 
+    }
+  }
+  useEffect(()=>{
+    if(query){
+      handleSearchItems()
+    }
+    else{
+      dispatch(setSearchItems(null))
+    }
+  },[query])
+  
   return (
     <div className="w-full h-[80px] flex items-center justify-between md:justify-center gap-[30px] px-[20px] fixed top-0 z-[9999] bg-[#fff9f6] overflow-visible">
       {showSearch && userData.role=="user" && (
@@ -42,6 +64,8 @@ function Nav() {
               type="text"
               placeholder="search delicious food..."
               className="px-[10px] text-gray-700 outline-0 w-full"
+              onChange={(e)=>setQuery(e.target.value)}
+              value={query}
             />
           </div>
         </div>
@@ -62,6 +86,8 @@ function Nav() {
             type="text"
             placeholder="search delicious food..."
             className="px-[10px] text-gray-700 outline-0 w-full"
+            onChange={(e)=>setQuery(e.target.value)}
+            value={query}
           />
         </div>
       </div>
@@ -100,16 +126,18 @@ function Nav() {
             </div>
           </>): (
             <>
+            {userData.role=="user" &&
         <div className="relative cursor-pinter" onClick={()=>navigate("/cart")}>
           <IoCartOutline size={25} className="text-[#ff4d2d]" />
           <span className="absolute right-[-9px] top-[-12px] text-[#ff4d2d]">
             {cartItems.length}
           </span>
        </div>
-        
+        }
         <button className="hidden md:block px-3 py-1 rounded-lg bg-[#ff4d2d]/10 text-[#ff4d2d] text-sm font-medium" onClick={()=>navigate("/my-orders")}>
           My Orders
         </button>
+          
             </>
           )
         }
@@ -123,7 +151,7 @@ function Nav() {
           {userData?.fullName.slice(0, 1)}
         </div>
         {showInfo && (
-          <div className="fixed top-[80px] right-[10px] md:right-[10%] lg:right-[25%] w-[180px] bg-white shadow-2xl rounded-xl p-[20px] flex flex-col gap-[10px] z-[9999]">
+          <div className={`fixed top-[80px] right-[10px] ${userData.role=="deliveryBoy"?"md:right-[20%] lg:right-[45%]":"md:right-[10%] lg:right-[25%]"}  w-[180px] bg-white shadow-2xl rounded-xl p-[20px] flex flex-col gap-[10px] z-[9999]`}>
             <div className="text-[17px] font-semibold cursor-pointer">
               {userData.fullName}
             </div>

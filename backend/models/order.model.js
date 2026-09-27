@@ -35,7 +35,22 @@ const shopOrderSchema=new mongoose.Schema({
         ref:"DeliveryAssignment",
         default:null
     },
-
+    assignedDeliveryBoy:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User",
+    },
+    deliveryOtp:{
+        type:String,
+        default:null
+    },
+    otpExpires:{
+        type:Date,
+        default:null
+    },
+    deliveredAt:{
+        type:Date,
+        default:null
+    }
 
 },{timestamps:true})
 
@@ -48,7 +63,7 @@ const orderSchema=new mongoose.Schema({
     paymentMethod:{
         type:String,
         enum:['cod','online'],
-        required=true,
+        required:true,
     },
     deliveryAddress:{
         text:String,

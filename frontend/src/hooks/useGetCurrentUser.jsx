@@ -10,7 +10,7 @@ export default function useGetCurrentUser() {
         const fetchUser =async ()=>{
         try{
            
-            const result =await axios.get(`${serverUrl}/api/user/current`,{withCredentials:true});
+            const result = await axios.get(`${serverUrl}/api/user/current`,{withCredentials:true});
             // console.log(result);
             dispatch(setUserData(result.data));
 

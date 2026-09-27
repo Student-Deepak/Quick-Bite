@@ -7,7 +7,6 @@ import useGetCurrentUser from './hooks/useGetCurrentUser';
 import { useSelector } from 'react-redux';
 import Home from './pages/Home';
 import useGetCity from './hooks/useGetCity';
-import { use } from 'react';
 import useGetMyShop from './hooks/useGetMyShop';
 import CreateEditShop from './pages/CreateEditShop';
 import AddItem from './pages/AddItem';
@@ -20,6 +19,8 @@ import OrderPlaced from './pages/OrderPlaced';
 import MyOrders from './pages/MyOrders';
 import useGetMyOrders from './hooks/useGetMyOrders';
 import useUpdateLocation from './hooks/useUpdateLocation';
+import TrackOrderPage from './pages/TrackOrderPage';
+import Shop from './pages/Shop';
 
 export const serverUrl="http://localhost:8000";
 
@@ -50,6 +51,8 @@ const App = () => {
       <Route path='/checkOut' element={ userData ? <CheckOut/> : <Navigate to={"/signin"}/>}/>
       <Route path='/order-placed' element={ userData ? <OrderPlaced/> : <Navigate to={"/signin"}/>}/>
       <Route path='/my-orders' element={ userData ? <MyOrders/> : <Navigate to={"/signin"}/>}/>
+      <Route path='/track-orders/:orderId' element={ userData ? <TrackOrderPage/> : <Navigate to={"/signin"}/>}/>
+      <Route path='/shop/:shopId' element={ userData ? <Shop/> : <Navigate to={"/signin"}/>}/>
     </Routes>
   );
 };

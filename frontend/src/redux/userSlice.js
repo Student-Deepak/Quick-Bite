@@ -1,12 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { updateOrderStatus } from "../../../backend/controllers/order.controller";
+
 
 const userSlice = createSlice({
     name:"user",
     initialState:{
         userData:null,
         currentCity:null,
-        currentCtate:null,
+        currentState:null,
         currentAddress:null,
         shopsInMyCity:null,
         itemsInMyCity:null,
@@ -20,7 +20,8 @@ const userSlice = createSlice({
             // foodType:null }
         ],
         totalAmount:0,
-        myOrders:[]
+        myOrders:[],
+        searchItems:null
 
     },
     reducers:{
@@ -71,7 +72,7 @@ const userSlice = createSlice({
         addMyOrder:(state,action)=>{
             state.myOrders=[action.payload,...state.myOrders]
         },
-        updateOrderStatus:(status,action)=>{
+        updateOrderStatus:(state,action)=>{
             const {orderId,shopId,status}=action.payload
             const order=state.myOrders.find(o=>o._id==orderId)
             if(order){
@@ -79,10 +80,13 @@ const userSlice = createSlice({
                     order.shopOrder.status=status
                 }
             }
+        },
+        setSearchItems:(state,action)=>{
+            state.searchItems = action.payload
         }
     }
 })
 
 
-export const {setUserData,setCurrentAddress,addToCart,setCurrentCity,setCurrentState,setShopsInMyCity,setItemsInMyCity,updateQuantity,removeCartItem,setMyOrder,addMyOrder,updateOrderStatus}=userSlice.actions;
+export const {setUserData,setCurrentAddress,addToCart,setCurrentCity,setCurrentState,setShopsInMyCity,setItemsInMyCity,updateQuantity,removeCartItem,setMyOrder,addMyOrder,updateOrderStatus,setSearchItems}=userSlice.actions;
 export default userSlice.reducer;

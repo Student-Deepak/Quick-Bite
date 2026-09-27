@@ -6,16 +6,34 @@ import { FaChevronCircleLeft } from "react-icons/fa";
 import { FaChevronCircleRight } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import FoodCard from "./FoodCard";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { serverUrl } from "../App";
 function UserDashBoard() {
   const cateScrollRef = useRef();
   const shopScrollRef = useRef();
   const [showLeftCateButton, setShowLeftCateButton] = useState(false);
   const [showRightCateButton, setShowRightCateButton] = useState(false);
-  const { currentCity ,shopsInMyCity , itemsInMyCity} = useSelector((state) => state.user);
+  const [updatedItemList,setUpdatedItemList] = useState([])
+  const navigate = useNavigate()
+  const { currentCity ,shopsInMyCity , itemsInMyCity,searchItems} = useSelector((state) => state.user);
 
   const [showLeftShopButton, setShowLeftShopButton] = useState(false);
   const [showRightShopButton, setShowRightShopButton] = useState(false);
 
+  const handleFilterByCategory = (category)=>{
+    if(category=="All"){
+      setUpdatedItemList(itemsInMyCity)
+    }
+    else{
+      const filteredList = itemInMyCity?.filter(i=>i.category===category)
+      setUpdatedItemList(filteredList)
+    }
+  }
+
+  useEffect(()=>{
+    setUpdatedItemList(itemsInMyCity)
+  },[itemsInMyCity])
 
   const updateButton = (ref, setLeftButton, setRightButton) => {
     const element = ref.current;
@@ -73,6 +91,19 @@ function UserDashBoard() {
   return (
     <div className="w-[100vw] min-h-[100vh] pt-[100px] flex flex-col items-center bg-[#fff9f6]">
       <Nav />
+
+      {searchItems && searchItems.length>0 && (
+        <div className="w-full max-w-6xl flex flex-col gap-5 items-start p-5 bg-white shadow-md rounded-2xl mt-4">
+          <h1 className="text-gray-900 text-2xl sm:text-3xl font-semibold border-b border-gray-200 pb-2">Search Results</h1>
+          <div className="w-full h-auto flex flex-wrap gap-6 justify-between">
+            {searchItems.map((items)=>(
+              <FoodCard data={item} key={item._id}/>
+            ))}
+          </div>
+
+        </div>
+      )}
+
       {/* category */}
       <div className="w-full max-w-6xl flex flex-col gap-5 items-start p-[10px]">
         <h1 className="text-gray-800 text-2xl sm:text-3xl">
@@ -92,7 +123,7 @@ function UserDashBoard() {
             ref={cateScrollRef}
           >
             {categories.map((cate, index) => (
-              <CategoryCard name={cate.category} image={cate.image} key={index} />
+              <CategoryCard name={cate.category} image={cate.image} key={index} onClick={()=>handleFilterByCategory(cate.category)} />
             ))}
           </div>
           {showRightCateButton && (
@@ -123,7 +154,7 @@ function UserDashBoard() {
             ref={shopScrollRef}
           >
             {shopsInMyCity?.map((shop, index) => (
-              <CategoryCard name={shop.name} image={shop.image} key={index} />
+              <CategoryCard name={shop.name} image={shop.image} key={index} onClick={()=>navigate(`/shop/${shop._id}`)}/>
             ))}
           </div>
           {showRightShopButton && (
@@ -141,7 +172,7 @@ function UserDashBoard() {
       <div className="w-full max-w-6xl gap-5 items-start p-[10px] ">
           <h1 className="text-gray-800 text-2xl sm:text-3xl">Suggested Food Items</h1>
           <div className="w-full h-auto flex flex-wrap gap-[20px] justify-center">
-            {itemsInMyCity?.map((item,index)=>(<FoodCard key={index} data={item}/>))}
+            {updatedItemList?.map((item,index)=>(<FoodCard key={index} data={item}/>))}
           </div>
       </div>
     </div>

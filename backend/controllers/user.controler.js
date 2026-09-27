@@ -23,7 +23,7 @@ export const updateUserLocation = async (req,res)=>{
         const {lat,lon}=req.body
         const user = await User.findByIdAndUpdate(req.userId,{
             location:{
-                type:'point',
+                type:'Point',
                 coordinates:[lon,lat]
             }
         },{new:true})
