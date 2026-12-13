@@ -53,12 +53,15 @@ function SignIn() {
     try {
       const result = await signInWithPopup(auth, provider);
       const { data } = await axios.post(
-        `${serverUrl}/api/auth/google-auth`,
-        {
-          email: result.user.email,
-        },
-        { withCredentials: true },
-      );
+    `${serverUrl}/api/auth/google-auth`,
+      {
+        fullName: result.user.displayName || "Google User",
+        email: result.user.email,
+        role: "user",
+        mobile: "0000000000"
+      },
+      { withCredentials: true }
+    );
       // console.log(data);
       dispatch(setUserData(data));
     } catch (err) {

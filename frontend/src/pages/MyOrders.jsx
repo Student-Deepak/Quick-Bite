@@ -7,7 +7,7 @@ import OwnerDashBoard from "../components/OwnerDashBoard";
 import OwnerOrderCard from "../components/OwnerOrderCard";
 
 function MyOrders() {
-  const { userData, MyOrders } = useSelector((state) => state.user);
+  const { userData, myOrders } = useSelector((state) => state.user);
   const navigate = useNavigate();
   return (
     <div className="w-full min-h-screen bg-[#fff9f6] flex justify-center px-4">

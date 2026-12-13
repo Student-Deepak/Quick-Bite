@@ -36,8 +36,9 @@ function DeliveryBoyTracking({data}) {
             <Marker position={[deliveryBoyLat,deliveryBoyLon]} icon={deliveryBoyIcon}>
                 <Popup>Delivery Boy</Popup>
             </Marker>
-            <Marker position={[customerLat,customerLon]} icon={deliveryBoyIcon}>
-                <Popup>Delivery Boy</Popup>
+            
+            <Marker position={[customerLat, customerLon]} icon={customerIcon}>
+                <Popup>Customer Location</Popup>
             </Marker>
 
             <Polyline positions={path} color='blue' weight={4} />

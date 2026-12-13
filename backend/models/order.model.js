@@ -1,6 +1,6 @@
 import mongoose, { mongo } from "mongoose";
 
-shopOrderItemSchema=new mongoose.Schema({
+const shopOrderItemSchema=new mongoose.Schema({
     items:{
         type:mongoose.Schema.Types.ObjectId,
         ref:"Item",
@@ -21,7 +21,7 @@ const shopOrderSchema=new mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:"User",
     },
-    subTotal:{
+    subtotal:{
         type:Number,
     },
     shopOrderItems:[shopOrderItemSchema],

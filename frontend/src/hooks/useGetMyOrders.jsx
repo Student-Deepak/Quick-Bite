@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import axios from 'axios';
 import { serverUrl } from '../App';
 import { useDispatch, useSelector } from 'react-redux';
-import { setUserData } from '../redux/userSlice';
+import { setMyOrders, setUserData } from '../redux/userSlice';
 import { setMyShopData } from '../redux/ownerSlice';
 
 export default function useGetMyOrders() {

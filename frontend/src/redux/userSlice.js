@@ -77,7 +77,7 @@ const userSlice = createSlice({
             const order=state.myOrders.find(o=>o._id==orderId)
             if(order){
                 if(order.shopOrders && order.shopOrders.shop._id==shopId){
-                    order.shopOrder.status=status
+                    order.shopOrders.status=status
                 }
             }
         },
@@ -88,5 +88,5 @@ const userSlice = createSlice({
 })
 
 
-export const {setUserData,setCurrentAddress,addToCart,setCurrentCity,setCurrentState,setShopsInMyCity,setItemsInMyCity,updateQuantity,removeCartItem,setMyOrder,addMyOrder,updateOrderStatus,setSearchItems}=userSlice.actions;
+export const {setUserData,setCurrentAddress,addToCart,setCurrentCity,setCurrentState,setShopsInMyCity,setItemsInMyCity,updateQuantity,removeCartItem,setMyOrders,addMyOrder,updateOrderStatus,setSearchItems}=userSlice.actions;
 export default userSlice.reducer;

@@ -7,10 +7,8 @@ import { removeCartItem, updateQuantity } from '../redux/userSlice';
 
 function CartItemCart({data}) {
     const dispatch=useDispatch();
-    const handleIncrease=(id,currentQty)=>{
-        if(currentQty>1){
-        dispatch(updateQuantity({id,quantity:currentQty+1}))
-        }
+    const handleIncrease = (id, currentQty) => {
+      dispatch(updateQuantity({ id, quantity: currentQty + 1 }));
     }
     const handleDecrease=(id,currentQty)=>{
         if(currentQty>1){

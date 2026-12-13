@@ -13,10 +13,10 @@ import image11 from "./assets/image11.jpg"
 export const categories=[
     {"category": "Snacks","image":image1},
     {"category": "Main Course","image":image2},
-    {"category": "Dessert","image":image3},
+    {"category": "Desserts","image":image3},
     {"category": "Pizza","image":image4},
-    {"category": "Burgers","image":image5},
-    {"category": "Sandwitch","image":image6},
+    {"category": "Burger","image":image5},
+    {"category": "Sandwich","image":image6},
     {"category": "South Indian","image":image7},
     {"category": "North Indian","image":image8},
     {"category": "Chinese","image":image9},

@@ -7,15 +7,15 @@ import DeliveryBoyTracking from './DeliveryBoyTracking'
 
 function DeliveryBoy() {
   const {userData} = useSelector(state=>state.user)
-  const [availableAssignments,setAvailableAssignments] = useState(null)
+  const [availableAssignments,setAvailableAssignments] = useState([])
   const [currentOrder,setCurrentOrder] = useState()
   const [showOptBox,setShowOtpBox] = useState(false)
   const [otp,setOtp] = useState("")
   const getAssignment = async ()=>{
     try {
-      const result = await axios.get(`${serverUrl}/api/order/get-assignment`,{withCredentials:true})
+      const result = await axios.get(`${serverUrl}/api/order/get-assignments`,{withCredentials:true})
       setAvailableAssignments(result.data)
-      console.log(result)
+      // console.log(result)
     } catch (error) {
       console.log(error)
     }
@@ -55,15 +55,26 @@ function DeliveryBoy() {
     }
   }
 
-  const getCurrentOrder = async ()=>{
+  // const getCurrentOrder = async ()=>{
+  //   try {
+  //     const result = await axios.get(`${serverUrl}/api/order/get-current-order`,{withCredentials:true})
+  //     setCurrentOrder(result.data)
+  //     console.log(result.data)
+  //   } catch (error) {
+  //     console.log(error)
+  //   }
+  // }
+  const getCurrentOrder = async () => {
     try {
-      const result = await axios.get(`${serverUrl}/api/order/get-current-order`,{withCredentials:true})
-      setCurrentOrder(result.data)
-      console.log(result.data)
+        const result = await axios.get(`${serverUrl}/api/order/get-current-order`, { withCredentials: true });
+        setCurrentOrder(result.data || null);
     } catch (error) {
-      console.log(error)
+        if (error.response?.status !== 400 && error.response?.status !== 404) {
+            console.error("Error fetching current order:", error);
+        }
+        setCurrentOrder(null);
     }
-  }
+}
 
 
   useEffect(()=>{
@@ -86,7 +97,7 @@ function DeliveryBoy() {
          
           <div className='space-y-4'>
             {availableAssignments.length>0?(
-              availableAssignments.map((a,index)=>{
+              availableAssignments.map((a,index)=>(
                 <div className='border rounded-lg p-4 flex justify-between items-center' key={index}>
                   <div>
                     <p className='text-sm font-semibold'>{a?.shopName}</p>
@@ -97,7 +108,7 @@ function DeliveryBoy() {
                   onClick={()=>acceptOrder(a.assignmentId)}
                   >Accept</button>
                 </div>
-              })
+              ))
             ):<p className='text-gray-400 text-sm'>No Available Orders</p>}
           </div>
           

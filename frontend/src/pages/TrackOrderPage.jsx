@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { IoIosArrowRoundBack } from 'react-icons/io'
 import DeliveryBoyTracking from '../components/DeliveryBoyTracking'
+import { serverUrl } from '../App';
 
 function TrackOrderPage() {
     const {orderId} = useParams()
@@ -27,7 +28,7 @@ function TrackOrderPage() {
             <IoIosArrowRoundBack size={35} className='text-[#ff4d2d]'/>
             <h1 className='text-2xl font-bold md:text-center'>Track Order</h1>
         </div>
-        {currentOrder?.shopOrder?.map((shopOrder,index)=>(
+        {currentOrder?.shopOrders?.map((shopOrder,index)=>(
             <div className='bg-white p-4 rounded-2xl shadow-md border border-orange-100 space-y-4' key={index}>
                 <div>
                     <p className='text-lg font-bold mb-2 text-[#ff4d2d]'>{shopOrder.shop.name}</p>

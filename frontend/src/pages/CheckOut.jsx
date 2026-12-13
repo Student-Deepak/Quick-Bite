@@ -16,13 +16,16 @@ import { FaRegCreditCard } from "react-icons/fa6";
 import { serverUrl } from '../App';
 import { addMyOrder } from "../redux/userSlice";
 
-function RecenterMap({location}){
-  if(location.lat && location.lon){
-    const map=useMap()
-    map.setView([location.lat,location.lon],16,{animate:true})
-  }
-  return null;
+function RecenterMap({ location }) {
+    const map = useMap();
+    useEffect(() => {
+        if (location?.lat && location?.lon) {
+            map.setView([location.lat, location.lon], 16, { animate: true });
+        }
+    }, [location, map]);
+    return null;
 }
+
 
 function CheckOut() {
   const navigate=useNavigate()
@@ -128,12 +131,12 @@ function CheckOut() {
               type="text" 
               className="flex-1 border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ff4d2d]" 
               placeholder="Enter your delivery Address"
-              value={addressInput} onChange={()=>setAddressInput(e.target.value)}
+              value={addressInput} onChange={(e)=>setAddressInput(e.target.value)}
             />
-            <button className="bg-[#ff4d2d] hover:bg-[#e64526] text-white px-3 py-2 rounded-lg flex items-center justify-center transition-colors" onClick={getLatLngByAddress()}>
+            <button className="bg-[#ff4d2d] hover:bg-[#e64526] text-white px-3 py-2 rounded-lg flex items-center justify-center transition-colors" onClick={getLatLngByAddress}>
               <IoIosSearch size={17} />
             </button>
-            <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg flex items-center justify-center transition-colors" onClick={getCurrentLocation()}>
+            <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg flex items-center justify-center transition-colors" onClick={getCurrentLocation}>
               <TbCurrentLocation size={17} />
             </button>
           </div>
@@ -189,7 +192,7 @@ function CheckOut() {
           <div className="rounded-xl border bg-gray-50 p-4 space-y-2">
               {cartItems.map((item,index)=>(
                 <div key={index} className="flex justify-between text-sm text-gray-700">
-                  <span>{itemname} X {item.quantity}</span>
+                  <span>{item.name} X {item.quantity}</span>
                   <span>{item.price * item.quantity}</span>
                 </div>
               ))}

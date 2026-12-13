@@ -131,7 +131,7 @@ export const searchItems = async (req,res)=>{
     try {
         const {query,city} = req.query
         if(!query || !city){
-            return null
+            return res.status(400).json({ message: "Query and city are required" });
         }
         const shop =await Shop.find({
             city:{$regex:new RegExp(`^${city}$`,"i")}
@@ -139,11 +139,11 @@ export const searchItems = async (req,res)=>{
         if(!shop){
             return res.status(400).json({message:"Shop not found"});
         }
-        const shopIds = shops.map(s=>s._id)
-        const items = await Items.find({
+        const shopIds = shop.map(s=>s._id)
+        const items = await Item.find({
             shop:{$in:shopIds},
-            or:[
-                {name:{$regex:query,options:"i"}},
+            $or:[
+                {name:{$regex:query,$options:"i"}},
                 {category:{$regex:query,$options:"i"}}
             ]
         })

@@ -1,6 +1,8 @@
 import Shop from "../models/shop.model.js"
 import User from "../models/user.model.js"
 import DeliveryAssignment from "../models/deliveryAssignment.model.js"
+import Order from "../models/order.model.js";
+import { sendDeliveryOtp as sendDeliveryOtpMail } from "../utils/mail.js";
 
 export const placeOrder=async (req,res)=>{
     try {
@@ -8,17 +10,17 @@ export const placeOrder=async (req,res)=>{
         if(cartItems.length==0 || !cartItems){
             return res.status(400).json({message:"cart is Empty"});
         }
-        if(!deliveryAddress.text || !deliveryAddress.latitde || !deliveryAddress.longitude){
+        if(!deliveryAddress.text || !deliveryAddress.latitude || !deliveryAddress.longitude){
             return res.status(400).json({message:"Send complete delivery Address"});
         }
         const groupItemsByShop={}
 
         cartItems.forEach(item => {
             const shopId=item.shop
-            if(!grouptItemByShop[shopId]){
-                grouptItemByShop[shopId]=[];
+            if (!groupItemsByShop[shopId]) {
+                groupItemsByShop[shopId] = [];
             }
-            groupItemsByShop[shopId].push(item)
+            groupItemsByShop[shopId].push(item);
         });
         const shopOrders=await Promise.all( Object.keys(groupItemsByShop).map(async (shopId)=>{
             const shop =await Shop.findById(shopId).populate("owner");
@@ -32,7 +34,7 @@ export const placeOrder=async (req,res)=>{
                 owner:shop.owner._id,
                 subtotal,
                 shopOrderItems:items.map((i)=>({
-                    item:i.id,
+                    items:i._id||i.id,
                     price:i.price,
                     quantity:i.quantity,
                     name:i.name
@@ -52,7 +54,7 @@ export const placeOrder=async (req,res)=>{
         await newOrder.populate("shopOrders.shopOrderItems.item","name image price")
         await newOrder.populate("shopOrders.shop","name")
 
-        return res.status(2001).json(newOrder);
+        return res.status(201).json(newOrder);
 
     } catch (error) {
         return res.status(500).json({message:`place order error ${error}`});
@@ -64,7 +66,7 @@ export const getMyOrders=async (req,res)=>{
         const user=await User.findById(req.userId)
         if(user.role=="user"){
             const orders=await Order.find({user:req.userId}).sort({createdAt:-1})
-            .populate("shopOrders.shoop","name")
+            .populate("shopOrders.shop","name")
             .populate("shopOrders.owner","name email mobile")
             .populate("shopOrders.shopOrderItems.item","name image price")
 
@@ -73,7 +75,7 @@ export const getMyOrders=async (req,res)=>{
         else if(user.role=="owner"){
              const orders=await Order.find({"shopOrders.owner":req.userId})
             .sort({createdAt:-1})
-            .populate("shopOrders.shoop","name")
+            .populate("shopOrders.shop","name")
             .populate("user")
             .populate("shopOrders.shopOrderItems.item","name image price")
             .populate("shopOrders.assignedDeliveryBoy","fullName mobile")
@@ -83,7 +85,7 @@ export const getMyOrders=async (req,res)=>{
                 _id:order._id,
                 paymentMethod:order.paymentMethod,
                 user:order.user,
-                shopOrders:order.shopOrders.find(o=>o.owner._id==req.userId),
+                shopOrders: order.shopOrders.find(o => String(o.owner?._id || o.owner) === String(req.userId)),
                 createdAt:order.createdAt,
                 deliveryAddress:order.deliveryAddress
             })))
@@ -97,11 +99,11 @@ export const getMyOrders=async (req,res)=>{
 
 export const updateOrderStatus=async (req,res)=>{
     try {
-        const {orderId,shopId}=req.body
+        const {orderId,shopId}=req.params
         const {status}=req.body
         const order =await Order.findById(orderId);
 
-        const shopOrder=order.shopOrder.find(o=>o.shop==shopId)
+        const shopOrder=order.shopOrders.find(o=>o.shop==shopId)
         if(!shopOrder){
             return res.status(400).json({message:"shop order not found"})
         }
@@ -121,7 +123,7 @@ export const updateOrderStatus=async (req,res)=>{
             })
             const nearByIds = nearByDeliveryBoys.map(b=>b._id)
             const busyIds = await DeliveryAssignment.find({
-                assignedTo:{$in:{nearByIds}},
+                assignedTo:{$in:nearByIds},
                 status:{$nin:["brodcasted","completed"]}
             }).distinct("assignedTo")
             
@@ -150,7 +152,7 @@ export const updateOrderStatus=async (req,res)=>{
                 id:b._id,
                 fullName:b.fullName,
                 longitude:b.location.coordinates?.[0],
-                latituse:b.location.coordinates?.[1],
+                latitude:b.location.coordinates?.[1],
                 mobile:b.mobile
             }))
 
@@ -160,7 +162,7 @@ export const updateOrderStatus=async (req,res)=>{
         await shopOrder.save()
         await order.save()
 
-        const updatedShopOrder = order.shopOrder.find(o=>o.shop==shopId)
+        const updatedShopOrder = order.shopOrders.find(o=>o.shop==shopId)
         await order.populate("shopOrders.shop","name")
         await order.populate("shopOrders.assignedDeliveryBoy","fullName email mobile")
 
@@ -170,7 +172,7 @@ export const updateOrderStatus=async (req,res)=>{
             shopOrder:updatedShopOrder,
             assignedDeliveryBoy:updatedShopOrder?.assignedDeliveryBoy,
             availableBoys:deliveryBoysPayload,
-            assignment:updatedShopOrder?.assignmed._id
+            assignment:updatedShopOrder?.assignment?._id || updatedShopOrder?.assignment
         })
 
     } catch (error) {
@@ -181,7 +183,7 @@ export const updateOrderStatus=async (req,res)=>{
 export const getDeliveryBoyAssignment = async (req,res)=>{
     try{
         const deliveryBoyId = req.userId
-        const assignment = await DeliveryAssignment.find({
+        const assignments = await DeliveryAssignment.find({
             brodcastedTo:deliveryBoyId,
             status:"brodcasted"
         })
@@ -207,18 +209,16 @@ export const getDeliveryBoyAssignment = async (req,res)=>{
 export const acceptOrder = async (req,res)=>{
     try {
         const {assignmentId} = req.params
-        const assignment = await DeliveryAssignment.findById(assignment)
-        if(!assignment){
-            return res.status(400).json({
-                message:"assignment not found"
-            })
+        const assignment = await DeliveryAssignment.findById(assignmentId)
+        if (!assignment) {
+            return res.status(400).json({ message: "assignment not found" });
         }
         if(assignment.status!=="brodcasted"){
             return res.status(400).json({message:"assignment is expired"})
         }
 
         const alreadyAssignment = await DeliveryAssignment.findOne({
-            assignmentTo:req.userId,
+            assignedTo:req.userId,
             status:{$nin:["brodcasted","completed"]}
         })
         if(alreadyAssignment){
@@ -262,16 +262,15 @@ export const getCurrentOrder = async (req,res)=>{
         })
 
         if(!assignment){
-            return res.status(400).json({message:"assignment not found"})
+            return res.status(200).json(null);
         }
         if(!assignment.order){
-            return res.status(400).json({message:"order not found"})
+            return res.status(200).json(null);
         }
 
         const shopOrder = assignment.order.shopOrders.find(so=>String(so._id)==String(assignment.shopOrderId))
-
         if(!shopOrder){
-            return res.status(400).json({message:"shop order not found"})
+            return res.status(200).json(null);
         }
 
         let deliveryBoyLocation = {lat:null,lon:null}
@@ -281,7 +280,7 @@ export const getCurrentOrder = async (req,res)=>{
         }
         const customerLocation = {lat:null,lon:null}
         if(assignment.order.deliveryAddress){
-            customerLocation.lat = assignment.order.deliveryAddress.latitde
+            customerLocation.lat = assignment.order.deliveryAddress.latitude
             customerLocation.lon = assignment.order.deliveryAddress.longitude
         }
 
@@ -305,15 +304,15 @@ export const getOrderById = async (req,res)=>{
         const order = await Order.findById(orderId)
         .populate("user")
         .populate({
-            path:"shopOrder.shop",
-            model:"shop"
+            path:"shopOrders.shop",
+            model:"Shop"
         })
         .populate({
-            path:"shopOrder.assignedDeliveryBoy",
-            model:"user"
+            path:"shopOrders.assignedDeliveryBoy",
+            model:"User"
         })
         .populate({
-            path:"shopOrder.shopOrderItem.item",
+            path:"shopOrders.shopOrderItems.item",
             model:"Item"
         })
         .lean()
@@ -333,15 +332,15 @@ export const sendDeliveryOtp = async (req,res)=>{
     try {
         const {orderId,shopOrderId} = req.body
         const order = await Order.findById(orderId).populate("user")
-        const shopOrder = order.shopOrder.id(shopOrderId)
+        const shopOrder = order.shopOrders.id(shopOrderId)
         if(!order || !shopOrder){
             return res.status(400).json({message:"enter valid order/shop orderid"})
         }
         const otp = Math.floor(1000+Math.random()*9000).toString()
         shopOrder.deliveryOtp = otp
         shopOrder.otpExpires = Date.now() + 5*60*1000
-        await Order.save()
-        await sendDeliveryOtp(order.user,otp)
+        await order.save()
+        await sendDeliveryOtpMail(order.user, otp);
         return res.status(200).json({message:`OTP send successfully to ${order?.user?.fullName}`})
     } catch (error) {
         return res.status(500).json({message:`Delivery otp error ${error}`})
@@ -352,7 +351,7 @@ export const verifyDeliveryOtp = async (req,res)=>{
     try {
         const {orderId,shopOrderId,otp} = req.body
         const order = await Order.findById(orderId).populate("user")
-        const shopOrder = order.shopOrder.id(shopOrderId)
+        const shopOrder = order.shopOrders.id(shopOrderId)
         if(!order || !shopOrder){
             return res.status(400).json({message:"enter valid order/shop orderid"})
         }
@@ -365,7 +364,7 @@ export const verifyDeliveryOtp = async (req,res)=>{
         await DeliveryAssignment.deleteOne({
             shopOrderId:shopOrder._id,
             order:order._id,
-            assignedTo:shopOrder._id
+            assignedTo:shopOrder.assignedDeliveryBoy
         })
         return res.status(200).json({message:"Order Delivered Successfully"})
     } catch (error) {

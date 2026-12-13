@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const deliveryAssignmentSchema = new mongoose.Schema({
     order:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:"User"
+        ref:"Order"
     },
     shop:{
         type:mongoose.Schema.Types.ObjectId,
